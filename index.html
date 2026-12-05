@@ -1,0 +1,687 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020b1a">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hello Jarvis</title>
+<style>
+:root{--bg:#020b1a;--panel:#071f3d;--edge:#0aa5ff;--cyan:#00e5ff;--txt:#e8f6ff;--dim:#8fb4d8;--green:#2cff8a;--red:#ff4d4d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:Roboto,"Segoe UI",Arial,sans-serif}
+body{max-width:520px;margin:0 auto;padding:10px 12px 18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand b{display:block;font-size:18px;letter-spacing:1px}
+.brand small{color:var(--cyan);font-size:11px;font-weight:bold}
+.info{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim)}
+.iconbtn{background:var(--panel);color:var(--txt);border:1px solid var(--edge);border-radius:10px;padding:6px 10px;font-size:14px}
+.holo{display:flex;align-items:center;justify-content:center;gap:6px;height:230px}
+.bars{display:flex;align-items:center;gap:4px;height:100px;width:78px}
+.bars i{display:block;width:4px;height:4px;background:var(--cyan);border-radius:2px;transition:height .12s}
+#core{position:relative;width:170px;height:170px;border-radius:50%;border:none;background:radial-gradient(circle,#06335f 0%,#04284d 60%,#020b1a 100%);box-shadow:0 0 30px #0a82dc88,inset 0 0 25px #0a82dc66;color:#fff;flex:none}
+#core::before,#core::after{content:"";position:absolute;border-radius:50%;border:3px solid #0d86d6;inset:-10px;opacity:.7}
+#core::after{inset:-20px;border-color:#0a5a9c;opacity:.5}
+#core.on{box-shadow:0 0 40px var(--green),inset 0 0 25px #0b7a45}
+#core b{display:block;font-size:26px}
+#core small{display:block;font-size:11px;color:var(--cyan);font-weight:bold;margin-top:4px}
+#status{text-align:center;color:var(--cyan);font-size:13px;font-weight:bold;min-height:20px;margin-bottom:6px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:10px 12px}
+#you{font-size:12px;color:#9fc4e6;min-height:16px}
+#resp{font-size:17px;line-height:1.6;min-height:80px;margin-top:4px;white-space:pre-wrap}
+#cards{margin-top:8px}
+.act{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#0a82dc,#00b4d8);color:#fff;font-weight:bold;font-size:18px;padding:14px;border-radius:12px;margin-top:6px}
+.inputrow{display:flex;gap:6px;margin-top:10px}
+.inputrow input{flex:1;background:#0a2a4f;color:#fff;border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:16px;min-width:0}
+.btn{background:var(--edge);color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{background:var(--panel);color:var(--txt);border:1px solid #1d5f99;border-radius:20px;padding:8px 12px;font-size:13px}
+.overlay{position:fixed;inset:0;background:#000d;display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:10;padding:12px}
+.overlay[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px;width:100%;max-width:520px}
+.card h3{margin:0 0 8px}
+.card label{display:block;margin-top:10px;font-size:13px;color:var(--dim)}
+.card input[type=password],.card input[type=text],.card select,.card textarea{width:100%;background:#0a2a4f;color:#fff;border:1px solid var(--edge);border-radius:8px;padding:10px;font-size:15px}
+.card textarea{min-height:110px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.5}
+iframe{width:100%;height:60vh;border:1px solid var(--edge);border-radius:10px;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="-100 -100 200 200" width="36" height="36" aria-hidden="true">
+      <circle r="96" fill="#061428"/>
+      <circle r="88" fill="none" stroke="#00e5ff" stroke-width="10"/>
+      <circle r="73" fill="none" stroke="#0a82dc" stroke-width="6"/>
+      <path d="M-18 -50 H28 V28 A33 33 0 0 1 -38 28 H-20 A15 15 0 0 0 10 28 V-34 H-18 Z" fill="#ebfaff"/>
+    </svg>
+    <div><b>HELLO JARVIS</b><small>Personal AI Assistant</small></div>
+  </div>
+  <div class="info">
+    <span id="clock"></span><span id="batt"></span><span id="net"></span>
+    <button class="iconbtn" id="installBtn" style="display:none">Install</button>
+    <button class="iconbtn" id="gear">&#9881;</button>
+  </div>
+</header>
+
+<section class="holo">
+  <div class="bars" id="barsL"></div>
+  <button id="core" aria-label="Start Jarvis"><b>JARVIS</b><small id="coreSub">TAP TO START</small></button>
+  <div class="bars" id="barsR"></div>
+</section>
+<div id="status"></div>
+
+<section class="panel">
+  <div id="you"></div>
+  <div id="resp" dir="auto"></div>
+  <div id="cards"></div>
+</section>
+
+<div class="inputrow">
+  <input id="txt" type="text" placeholder="Type here / yahan likhein">
+  <button class="btn" id="send">Send</button>
+</div>
+<div class="chips">
+  <button data-q="open youtube">YouTube</button>
+  <button data-q="open whatsapp">WhatsApp</button>
+  <button data-q="what time is it">Time</button>
+  <button data-q="tell me a joke">Joke</button>
+  <button id="wakeChip"></button>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="card">
+    <h3>Settings</h3>
+    <label>Gemini key (stays only on this phone)</label>
+    <input type="password" id="setKey" autocomplete="off">
+    <label>Language</label>
+    <select id="setLang">
+      <option value="ur">Urdu (اردو)</option>
+      <option value="hi">Hindi (हिन्दी)</option>
+      <option value="en">English</option>
+    </select>
+    <label>Voice (try each one with Test)</label>
+    <select id="setVoice"></select>
+    <label>Speed <span id="rateVal"></span></label>
+    <input type="range" id="setRate" min="0.5" max="1.5" step="0.05">
+    <label>Pitch <span id="pitchVal"></span></label>
+    <input type="range" id="setPitch" min="0.5" max="1.5" step="0.05">
+    <label><input type="checkbox" id="setWake"> Wake word: say "Jarvis" first</label>
+    <label><input type="checkbox" id="setAskAll"> Ask permission for notes too</label>
+    <label>About you (profile)</label>
+    <textarea id="setProfile" placeholder="Paste the text of profile.txt here"></textarea>
+    <label>Contacts (one per line: name=number, with 92, no plus)</label>
+    <textarea id="setContacts" placeholder="bhai=923001234567&#10;ammi=923001234568"></textarea>
+    <div class="row">
+      <button class="btn" id="saveSet">Save</button>
+      <button class="btn" id="testVoice" style="background:#1d5f99">Test voice</button>
+      <button class="btn" id="closeSet" style="background:#3a1020">Close</button>
+    </div>
+    <div class="note">Install on the home screen: Chrome menu (three dots), then "Install app" or "Add to Home screen". Do not share your Gemini key with anyone.</div>
+  </div>
+</div>
+
+<div class="overlay" id="build" hidden>
+  <div class="card">
+    <h3 id="buildTitle">Ready</h3>
+    <iframe id="buildFrame" sandbox="allow-scripts"></iframe>
+    <div class="row">
+      <a class="btn" id="dlBtn" style="text-decoration:none">Download</a>
+      <a class="btn" id="openBtn" target="_blank" rel="noopener" style="text-decoration:none;background:#1d5f99">Open</a>
+      <button class="btn" id="closeBuild" style="background:#3a1020">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = {
+  get(k, d) { try { const v = localStorage.getItem("jv_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("jv_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const ADDR = { ur: "علی عثمان کنگ سر", hi: "अली उस्मान किंग सर", en: "Ali Usman King sir" };
+const LANGS = { ur: { tag: "ur-PK", name: "Urdu" }, hi: { tag: "hi-IN", name: "Hindi" }, en: { tag: "en-IN", name: "English" } };
+const MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"];
+const ALIASES = {
+  "بھائی جان": "bhai", "بھائی": "bhai", "भाई": "bhai", "bhai jaan": "bhai", "brother": "bhai",
+  "امی": "ammi", "اماں": "ammi", "ماں": "ammi", "अम्मी": "ammi", "mummy": "ammi", "mother": "ammi",
+  "ابو": "abbu", "अब्बू": "abbu", "papa": "abbu", "father": "abbu"
+};
+const YES = ["yes", "yeah", "yep", "ok", "okay", "sure", "haan", "han", "ha", "ji", "jee", "ji haan", "kar do", "kardo", "theek hai", "thik hai", "bilkul", "go ahead", "do it", "ہاں", "جی", "جی ہاں", "ٹھیک ہے", "کر دو", "کردو", "بالکل", "हाँ", "हां", "जी", "जी हाँ", "ठीक है", "कर दो", "बिल्कुल"];
+const NO = ["no", "nope", "nahi", "nahin", "nai", "mat", "cancel", "stop", "rehne do", "chhodo", "نہیں", "نا", "مت", "رہنے دو", "چھوڑو", "روک دو", "नहीं", "मत", "रहने दो", "छोड़ो"];
+const WAKE = /(jarvis|jarwis|jarviss|jarves|jaarvis|جارویس|جاروس|جارویز|जार्विस|जारविस|जार्विश|जारवीस)/i;
+const AWAKE_MS = 25000;
+
+function lang() { return S.get("lang", "ur"); }
+const T = {
+  greet: { ur: "السلام علیکم " + ADDR.ur + "! میں جارویس ہوں۔ حکم کیجیے۔", hi: "नमस्ते " + ADDR.hi + "! मैं जार्विस हूँ। हुक्म कीजिए।", en: "Hello " + ADDR.en + "! I am Jarvis. How can I help you?" },
+  ack: { ur: "جی، حکم کیجیے۔", hi: "जी, हुक्म कीजिए।", en: "Yes, I am listening." },
+  follow: { ur: ADDR.ur + "، کچھ اور؟", hi: ADDR.hi + ", कुछ और?", en: ADDR.en + ", anything else?" },
+  cancelled: { ur: "ٹھیک ہے، چھوڑ دیا۔", hi: "ठीक है, छोड़ दिया।", en: "Okay, cancelled." },
+  tap: { ur: "نیچے والا بٹن دبائیں۔", hi: "नीचे वाला बटन दबाइए।", en: "Please tap the button below." },
+  askWrite: { ur: "کیا پیغام لکھوں؟", hi: "क्या संदेश लिखूँ?", en: "What should I write in the message?" },
+  noKey: { ur: "سیٹنگز میں Gemini key ڈالیں۔", hi: "सेटिंग्स में Gemini key डालिए।", en: "Please put your Gemini key in Settings." },
+  badKey: { ur: "Gemini key قبول نہیں ہوئی۔ سیٹنگز میں چیک کریں۔", hi: "Gemini key स्वीकार नहीं हुई। सेटिंग्स में जाँचिए।", en: "Gemini does not accept the key. Check Settings." },
+  net: { ur: "انٹرنیٹ نہیں مل رہا۔", hi: "इंटरनेट नहीं मिल रहा।", en: "I cannot reach the internet." },
+  limit: { ur: "مفت حد پوری ہو گئی ہے۔ ایک منٹ بعد کوشش کریں۔", hi: "मुफ़्त सीमा पूरी हो गई। एक मिनट बाद कोशिश कीजिए।", en: "The free limit is reached. Try again in a minute." },
+  other: { ur: "Gemini نے جواب نہیں دیا۔ دوبارہ کوشش کریں۔", hi: "Gemini ने जवाब नहीं दिया। फिर कोशिश कीजिए।", en: "Gemini did not answer. Please try again." },
+  noContact: { ur: (n) => n + " کا نمبر نہیں ملا۔ سیٹنگز میں contacts میں لکھیں۔ ابھی واٹس ایپ میں خود چنیں۔", hi: (n) => n + " का नंबर नहीं मिला। सेटिंग्स में contacts में लिखिए। अभी WhatsApp में खुद चुनिए।", en: (n) => "I do not have the number for " + n + ". Add it in Settings. For now pick the chat yourself." },
+  noteSaved: { ur: "نوٹ محفوظ کر لیا۔", hi: "नोट सेव कर लिया।", en: "Note saved." },
+  remembered: { ur: "ٹھیک ہے، میں نے یاد کر لیا۔", hi: "ठीक है, मैंने याद कर लिया।", en: "Okay, I will remember that." },
+  contactSaved: { ur: (n, d) => n + " کا نمبر محفوظ کر لیا: " + d + "۔ براہ کرم چیک کر لیں۔", hi: (n, d) => n + " का नंबर सेव कर लिया: " + d + "। कृपया जाँच लीजिए।", en: (n, d) => "Saved " + n + " with number " + d + ". Please check it." },
+  numberBad: { ur: "نمبر سمجھ نہیں آیا۔ سیٹنگز میں خود لکھ دیں۔", hi: "नंबर समझ नहीं आया। सेटिंग्स में खुद लिख दीजिए।", en: "I could not get the number. Please type it in Settings." },
+  building: { ur: (k) => "ٹھیک ہے، آپ کا " + (k === "app" ? "ایپ" : "ویب سائٹ") + " بنا رہا ہوں۔ ایک منٹ لگ سکتا ہے۔", hi: (k) => "ठीक है, आपका " + (k === "app" ? "ऐप" : "वेबसाइट") + " बना रहा हूँ। एक मिनट लग सकता है।", en: (k) => "Okay, building your " + k + ". It can take a minute." },
+  builtOk: { ur: "تیار ہو گیا! نیچے دیکھ لیں۔", hi: "तैयार हो गया! नीचे देख लीजिए।", en: "Done! Please look below." },
+  buildFail: { ur: "ابھی نہیں بنا سکا۔ ایک منٹ بعد کوشش کریں۔", hi: "अभी नहीं बना सका। एक मिनट बाद कोशिश कीजिए।", en: "I could not build it now. Try again in a minute." },
+  qMake: { ur: "کیا میں اسے بنا دوں؟ ہاں یا نہیں؟", hi: "क्या मैं इसे बना दूँ? हाँ या नहीं?", en: "Shall I build it? Yes or no?" },
+  qRemember: { ur: "کیا یہ بات یاد رکھ لوں؟ ہاں یا نہیں؟", hi: "क्या यह बात याद रख लूँ? हाँ या नहीं?", en: "Shall I remember this? Yes or no?" },
+  qContact: { ur: "کیا یہ نمبر محفوظ کر لوں؟ ہاں یا نہیں؟", hi: "क्या यह नंबर सेव कर लूँ? हाँ या नहीं?", en: "Shall I save this number? Yes or no?" },
+  qNote: { ur: "کیا یہ نوٹ محفوظ کر لوں؟ ہاں یا نہیں؟", hi: "क्या यह नोट सेव कर लूँ? हाँ या नहीं?", en: "Shall I save this note? Yes or no?" },
+  noMic: { ur: "مائیک کی اجازت نہیں ملی۔ براؤزر میں اجازت دیں۔", hi: "माइक की अनुमति नहीं मिली। ब्राउज़र में अनुमति दीजिए।", en: "Microphone permission was not given. Please allow it." },
+  noSR: { ur: "اس براؤزر میں آواز سننا نہیں چلتا۔ Chrome استعمال کریں، یا لکھ کر بات کریں۔", hi: "इस ब्राउज़र में आवाज़ सुनना नहीं चलता। Chrome इस्तेमाल कीजिए, या लिखकर बात कीजिए।", en: "Voice listening does not work in this browser. Use Chrome, or type." },
+  mode: { ur: "ٹھیک ہے، اب اردو۔", hi: "ठीक है, अब हिन्दी।", en: "Okay, now English." },
+  open: { ur: (n) => n + " کھولیں", hi: (n) => n + " खोलिए", en: (n) => "Open " + n },
+  bye: { ur: "خدا حافظ!", hi: "अलविदा!", en: "Goodbye!" }
+};
+function tr(key) {
+  const e = T[key]; const v = e[lang()] || e.en;
+  const args = Array.prototype.slice.call(arguments, 1);
+  return typeof v === "function" ? v.apply(null, args) : v;
+}
+
+// ---------------------------------------------------------------- screen helpers
+const bars = [];
+function mkBars(id) { const box = $(id); for (let i = 0; i < 10; i++) { const b = document.createElement("i"); box.appendChild(b); bars.push(b); } }
+mkBars("barsL"); mkBars("barsR");
+
+let listening = false, speaking = false, recRunning = false, busy = false, greeted = false;
+let rec = null, pending = null, awakeUntil = 0, wakeLock = null, deferredPrompt = null;
+const history = [];
+
+function setStatus(t) { $("status").textContent = t || ""; }
+function setMic() {
+  $("core").classList.toggle("on", listening);
+  $("coreSub").textContent = listening ? "LISTENING" : "TAP TO START";
+}
+function wakeChipText() { $("wakeChip").textContent = "Wake word: " + (S.get("wake", true) ? "ON" : "OFF"); }
+wakeChipText();
+setInterval(() => {
+  const active = listening || speaking;
+  bars.forEach((b) => { b.style.height = (active ? (6 + Math.random() * 44) : 4) + "px"; });
+}, 140);
+function tick() {
+  $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  $("net").textContent = navigator.onLine ? "Online" : "Offline";
+}
+tick(); setInterval(tick, 5000);
+if (navigator.getBattery) {
+  navigator.getBattery().then((b) => {
+    const upd = () => { $("batt").textContent = Math.round(b.level * 100) + "%"; };
+    upd(); b.addEventListener("levelchange", upd);
+  }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- voice out
+function splitText(text, n) {
+  const parts = text.split(/(?<=[۔.؟?!])\s*/).map((p) => p.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach((p) => {
+    while (p.length > n) {
+      let cut = p.lastIndexOf(" ", n);
+      if (cut <= 0) cut = n;
+      out.push(p.slice(0, cut)); p = p.slice(cut).trim();
+    }
+    if (p) out.push(p);
+  });
+  return out;
+}
+function normTag(t) { return String(t || "").toLowerCase().replace("_", "-"); }
+function voicesFor(tag) {
+  if (!("speechSynthesis" in window)) return [];
+  const pre = tag.slice(0, 2).toLowerCase();
+  return speechSynthesis.getVoices().filter((v) => normTag(v.lang).startsWith(pre));
+}
+function pickVoice(tag) {
+  const list = voicesFor(tag);
+  const saved = S.get("voiceName", "");
+  return list.find((v) => v.name === saved) || list.find((v) => normTag(v.lang) === tag.toLowerCase()) || list[0] || null;
+}
+function playGoogle(text, tl) {
+  return new Promise((resolve) => {
+    try {
+      const a = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + encodeURIComponent(text));
+      a.onended = () => resolve(true);
+      a.onerror = () => resolve(false);
+      a.play().catch(() => resolve(false));
+    } catch (e) { resolve(false); }
+  });
+}
+function speakPiece(text, tag) {
+  return new Promise((resolve) => {
+    const v = pickVoice(tag);
+    if (v) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v; u.lang = v.lang; u.rate = S.get("rate", 0.95); u.pitch = S.get("pitch", 1);
+      let done = false, timer = null;
+      const fin = (ok) => { if (!done) { done = true; clearTimeout(timer); resolve(ok); } };
+      u.onend = () => fin(true); u.onerror = () => fin(false);
+      timer = setTimeout(() => fin(true), Math.max(4000, text.length * 140));
+      try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { fin(false); }
+    } else {
+      playGoogle(text, tag.slice(0, 2)).then(resolve);
+    }
+  });
+}
+let speakChain = Promise.resolve();
+function speak(text) {
+  speakChain = speakChain.then(() => doSpeak(text)).catch(() => {});
+  return speakChain;
+}
+async function doSpeak(text) {
+  speaking = true;
+  try { if (rec) rec.abort(); } catch (e) {}
+  const tag = LANGS[lang()].tag;
+  for (const p of splitText(text, 170)) {
+    const ok = await speakPiece(p, tag);
+    if (!ok) break;
+  }
+  speaking = false;
+  awakeUntil = Date.now() + AWAKE_MS;
+  if (listening) setTimeout(startRec, 250);
+}
+async function say(text, opts) {
+  opts = opts || {};
+  $("resp").textContent = text;
+  await speak(text);
+  if (!opts.noFollow && !/[?؟]\s*$/.test(text)) await speak(tr("follow"));
+}
+
+// ---------------------------------------------------------------- voice in
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function startRec() {
+  if (!SR || !listening || speaking || recRunning) return;
+  rec = new SR();
+  rec.lang = LANGS[lang()].tag; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onstart = () => { recRunning = true; setStatus(S.get("wake", true) && Date.now() > awakeUntil ? 'Say "Jarvis" ...' : "Listening ..."); };
+  rec.onresult = (e) => {
+    const t = (e.results[e.results.length - 1][0].transcript || "").trim();
+    if (t) onHeard(t);
+  };
+  rec.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      listening = false; setMic(); setStatus(""); say(tr("noMic"), { noFollow: true });
+    }
+  };
+  rec.onend = () => { recRunning = false; if (listening && !speaking) setTimeout(startRec, 300); };
+  try { rec.start(); } catch (e) {}
+}
+async function keepAwake() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && listening) keepAwake(); });
+
+function stopListening() {
+  listening = false; setMic(); setStatus("");
+  try { if (rec) rec.abort(); } catch (e) {}
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+}
+async function toggleJarvis() {
+  if (listening) { stopListening(); return; }
+  if (!SR) { say(tr("noSR"), { noFollow: true }); return; }
+  listening = true; setMic(); keepAwake();
+  if (!greeted) { greeted = true; awakeUntil = Date.now() + AWAKE_MS; await say(tr("greet"), { noFollow: true }); }
+  else startRec();
+}
+
+function onHeard(raw) {
+  let text = raw.trim();
+  if (!text) return;
+  if (S.get("wake", true) && Date.now() > awakeUntil) {
+    if (!WAKE.test(text)) { setStatus('Say "Jarvis" first ...'); return; }
+    awakeUntil = Date.now() + AWAKE_MS;
+    text = text.replace(WAKE, " ").trim().replace(/^(hello|hey|ہیلو|हेलो)\s*/i, "").trim();
+    if (text.length < 2) { say(tr("ack"), { noFollow: true }); return; }
+  } else {
+    awakeUntil = Date.now() + AWAKE_MS;
+  }
+  processText(text);
+}
+
+// ---------------------------------------------------------------- Gemini
+function parseContacts() {
+  const out = {};
+  String(S.get("contacts", "")).split(/\r?\n/).forEach((line) => {
+    line = line.trim();
+    if (!line || line[0] === "#" || line.indexOf("=") < 0) return;
+    const i = line.indexOf("=");
+    const n = line.slice(0, i).trim().toLowerCase();
+    const num = line.slice(i + 1).replace(/\D/g, "");
+    if (n && num) out[n] = num;
+  });
+  return out;
+}
+function findContact(name) {
+  const c = parseContacts();
+  const key = String(name || "").trim().toLowerCase();
+  if (c[key]) return c[key];
+  for (const k in ALIASES) { if (key.indexOf(k) >= 0 && c[ALIASES[k]]) return c[ALIASES[k]]; }
+  if (key) { for (const n in c) { if (n.indexOf(key) >= 0 || key.indexOf(n) >= 0) return c[n]; } }
+  return null;
+}
+function systemPrompt() {
+  const l = lang();
+  const rule = l === "ur" ? "natural, polite Urdu script (اردو)" : (l === "hi" ? "natural, polite Hindi in Devanagari script" : "simple, clear English");
+  let profile = String(S.get("profile", "")).trim();
+  if (profile.length > 4000) profile = profile.slice(0, 2000) + "\n...\n" + profile.slice(-2000);
+  const notes = (S.get("notes", []) || []).slice(-8).join("; ");
+  const names = Object.keys(parseContacts()).join(", ") || "(none saved)";
+  return "You are Jarvis, a friendly voice assistant inside the phone of Ali Usman King. Call him \"" + ADDR[l] + "\" sometimes (not in every sentence).\n" +
+    "The user speaks Urdu, Hindi, English or mixed Roman Urdu. Understand all of them. Reply with ONLY one JSON object, no markdown.\n" +
+    "Fields:\n- \"action\": one of answer, open, youtube, search, whatsapp, call, sms, note, make, remember, addcontact, exit\n" +
+    "- \"say\": a short reply (max 2 short sentences) written in " + rule + ".\n" +
+    "Actions:\nanswer: a question or chat. Put the full short answer in say.\n" +
+    "open: open an app or website. Fields: target (youtube, whatsapp, chrome, maps, camera, settings, facebook, instagram, gmail, or a name) and url (https address for any website).\n" +
+    "youtube: play a song or video. Field: query (artist and song, English letters).\n" +
+    "search: Google search. Field: query.\n" +
+    "whatsapp: write a message to a person. Fields: contact (use the exact saved name if one matches), message (the text, in the language the user wants).\n" +
+    "call: phone call. Field: contact (saved name) or number.\n" +
+    "sms: text message. Fields: contact, message.\n" +
+    "note: save a note. Field: text.\n" +
+    "make: build a website or app as one HTML page. Fields: kind (website or app), description (detailed English description).\n" +
+    "remember: the user tells you something about himself to remember. Field: text (one short English sentence).\n" +
+    "addcontact: save a contact. Fields: name (English letters, lowercase, one word), number (digits only, country code 92, no plus, no leading zero).\n" +
+    "exit: the user wants to stop.\n" +
+    "Rules: never say a message was sent or a call was made; the user taps a button to do it. If the user wants to message someone but did not say what to write, use action answer and ask what to write; when he gives the text, use whatsapp with it. " +
+    "Match names like بھائی, भाई, brother = bhai; امی, ماں, mummy = ammi; ابو, papa = abbu to the closest saved name. " +
+    "For youtube, if no song is named, choose one popular song. You cannot shut down or restart the phone; say so politely. Do not invent facts.\n" +
+    "Current date and time: " + new Date().toString() + "\nSaved contact names: " + names + "\n" +
+    (notes ? "Saved notes: " + notes + "\n" : "") +
+    (profile ? "\nFACTS ABOUT THE USER (his own words; use them to help him, do not repeat them unless asked):\n" + profile + "\n" : "");
+}
+let goodModel = null;
+async function gemini(contents, system, json, maxOut, temp) {
+  const key = S.get("key", "");
+  if (!key) throw new Error("nokey");
+  const order = MODELS.slice();
+  if (goodModel && order.indexOf(goodModel) >= 0) { order.splice(order.indexOf(goodModel), 1); order.unshift(goodModel); }
+  let last = "unknown";
+  for (const model of order) {
+    const cfg = { temperature: temp, maxOutputTokens: maxOut };
+    if (json) cfg.responseMimeType = "application/json";
+    const body = { systemInstruction: { parts: [{ text: system }] }, contents: contents, generationConfig: cfg };
+    let res;
+    try {
+      res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body)
+      });
+    } catch (e) { throw new Error("network"); }
+    if (res.ok) {
+      const data = await res.json();
+      const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+      const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
+      if (text.trim()) { goodModel = model; return text; }
+      last = "empty answer";
+    } else {
+      let err = ""; try { err = await res.text(); } catch (e) {}
+      if ([400, 401, 403].indexOf(res.status) >= 0 && /API key|API_KEY/i.test(err)) throw new Error("badkey");
+      last = "HTTP " + res.status;
+    }
+  }
+  throw new Error(last);
+}
+function parseAction(text) {
+  let t = String(text).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  try { return JSON.parse(t); } catch (e) {}
+  const m = t.match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }
+  return { action: "answer", say: t.slice(0, 300) };
+}
+function errText(e) {
+  const m = String(e.message || e);
+  if (m === "nokey") return tr("noKey");
+  if (m === "badkey") return tr("badKey");
+  if (m === "network") return tr("net");
+  if (m.indexOf("429") >= 0) return tr("limit");
+  return tr("other");
+}
+
+// ---------------------------------------------------------------- doing things
+function yesNo(text) {
+  const t = " " + text.toLowerCase().replace(/[.,!?؟،۔]/g, " ").split(/\s+/).filter(Boolean).join(" ") + " ";
+  for (const w of NO) if (t.indexOf(" " + w + " ") >= 0) return "no";
+  for (const w of YES) if (t.indexOf(" " + w + " ") >= 0) return "yes";
+  return null;
+}
+function modeCommand(t) {
+  const low = t.toLowerCase();
+  if (/urdu mode|اردو موڈ|اردو میں بات|उर्दू मोड/.test(low)) return "ur";
+  if (/hindi mode|ہندی موڈ|हिंदी मोड|हिन्दी मोड/.test(low)) return "hi";
+  if (/english mode|انگلش موڈ|इंग्लिश मोड|अंग्रेजी मोड|अंग्रेज़ी मोड/.test(low)) return "en";
+  return null;
+}
+function showCard(label, href) {
+  const box = $("cards"); box.innerHTML = "";
+  const a = document.createElement("a");
+  a.className = "act"; a.textContent = "▶ " + label; a.href = href;
+  if (/^https?:/i.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
+  box.appendChild(a);
+}
+function appLink(target) {
+  const t = String(target || "").toLowerCase().replace(/\s+/g, "");
+  const pk = { youtube: "com.google.android.youtube", whatsapp: "com.whatsapp", chrome: "com.android.chrome", facebook: "com.facebook.katana", instagram: "com.instagram.android", maps: "com.google.android.apps.maps", gmail: "com.google.android.gm" };
+  for (const k in pk) {
+    if (t.indexOf(k) >= 0) return { label: k, href: "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" + pk[k] + ";end" };
+  }
+  if (t.indexOf("camera") >= 0) return { label: "camera", href: "intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end" };
+  if (t.indexOf("setting") >= 0) return { label: "settings", href: "intent:#Intent;action=android.settings.SETTINGS;end" };
+  return null;
+}
+function needsVoiceOk(a) {
+  return a === "make" || a === "remember" || a === "addcontact" || (a === "note" && S.get("askAll", false));
+}
+function questionFor(a) {
+  if (a === "make") return tr("qMake");
+  if (a === "remember") return tr("qRemember");
+  if (a === "addcontact") return tr("qContact");
+  return tr("qNote");
+}
+function appendStore(key, line) {
+  const cur = String(S.get(key, "")).replace(/\s+$/, "");
+  S.set(key, cur ? cur + "\n" + line : line);
+}
+function stripFences(text) {
+  let t = String(text).trim().replace(/^```(?:html)?/i, "").replace(/```$/, "").trim();
+  const m = t.search(/<!DOCTYPE html|<html/i);
+  return m >= 0 ? t.slice(m) : t;
+}
+let buildUrl = null;
+function showBuild(html, slug) {
+  if (buildUrl) { try { URL.revokeObjectURL(buildUrl); } catch (e) {} }
+  buildUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  $("buildFrame").srcdoc = html;
+  $("dlBtn").href = buildUrl; $("dlBtn").download = slug + ".html";
+  $("openBtn").href = buildUrl;
+  $("buildTitle").textContent = slug + ".html";
+  $("build").hidden = false;
+}
+async function doMake(act) {
+  const kind = String(act.kind || "website").toLowerCase() === "app" ? "app" : "website";
+  speak(tr("building", kind)); $("resp").textContent = tr("building", kind); setStatus("...");
+  const system = "You are an expert web developer. Create ONE complete, working, good-looking HTML file with all CSS and JavaScript inside it. Mobile friendly, clean modern design, no external libraries. Output ONLY the HTML code starting with <!DOCTYPE html>. No explanations and no markdown.";
+  const prompt = (kind === "app" ? "Build a small working app that runs in the browser: " : "Build a website: ") + (act.description || "");
+  let text;
+  try { text = await gemini([{ role: "user", parts: [{ text: prompt }] }], system, false, 8192, 0.7); }
+  catch (e) { await say(tr("buildFail")); return; }
+  const slug = (String(act.description || "project").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 25).replace(/^-|-$/g, "")) || "project";
+  showBuild(stripFences(text), slug);
+  await say(tr("builtOk"));
+}
+
+async function runAction(act, approved) {
+  const a = String(act.action || "answer").toLowerCase();
+  const s = String(act.say || "").trim();
+  if (!approved && needsVoiceOk(a)) { pending = act; await say(questionFor(a), { noFollow: true }); return; }
+
+  if (a === "exit") { await say(s || tr("bye"), { noFollow: true }); stopListening(); return; }
+  if (a === "open") {
+    const link = appLink(act.target);
+    const url = String(act.url || "");
+    if (link) showCard(tr("open", link.label), link.href);
+    else if (/^https?:/i.test(url)) showCard(tr("open", act.target || url), url);
+    else showCard(tr("open", act.target || "Google"), "https://www.google.com/search?q=" + encodeURIComponent(act.target || ""));
+    await say((s ? s + " " : "") + tr("tap")); return;
+  }
+  if (a === "youtube") {
+    const q = String(act.query || "");
+    showCard("YouTube: " + q, "https://www.youtube.com/results?search_query=" + encodeURIComponent(q));
+    await say((s ? s + " " : "") + tr("tap")); return;
+  }
+  if (a === "search") {
+    const q = String(act.query || "");
+    showCard("Google: " + q, "https://www.google.com/search?q=" + encodeURIComponent(q));
+    await say((s ? s + " " : "") + tr("tap")); return;
+  }
+  if (a === "whatsapp" || a === "sms") {
+    const msg = String(act.message || "").trim();
+    if (!msg) { await say(tr("askWrite"), { noFollow: true }); return; }
+    const num = findContact(act.contact);
+    if (!num) {
+      showCard("WhatsApp", "https://wa.me/?text=" + encodeURIComponent(msg));
+      await say(tr("noContact", String(act.contact || "")), { noFollow: true }); return;
+    }
+    if (a === "whatsapp") showCard("WhatsApp: " + (act.contact || ""), "https://wa.me/" + num + "?text=" + encodeURIComponent(msg));
+    else showCard("SMS: " + (act.contact || ""), "sms:+" + num + "?body=" + encodeURIComponent(msg));
+    await say((s ? s + " " : "") + tr("tap")); return;
+  }
+  if (a === "call") {
+    const num = findContact(act.contact) || String(act.number || "").replace(/\D/g, "");
+    if (!num) { await say(tr("noContact", String(act.contact || "")), { noFollow: true }); return; }
+    showCard("Call: " + (act.contact || num), "tel:+" + num);
+    await say((s ? s + " " : "") + tr("tap")); return;
+  }
+  if (a === "note") {
+    const notes = S.get("notes", []) || []; notes.push(String(act.text || "")); S.set("notes", notes.slice(-50));
+    await say(tr("noteSaved")); return;
+  }
+  if (a === "remember") {
+    const t = String(act.text || "").trim();
+    if (t) { appendStore("profile", "- " + t); await say(tr("remembered")); } else { await say(s); }
+    return;
+  }
+  if (a === "addcontact") {
+    const name = String(act.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    let number = String(act.number || "").replace(/\D/g, "");
+    if (number.indexOf("0") === 0) number = "92" + number.slice(1);
+    if (name && number.length >= 10 && number.length <= 15) {
+      appendStore("contacts", name + "=" + number);
+      await say(tr("contactSaved", name, number.split("").join(" ")));
+    } else { await say(tr("numberBad")); }
+    return;
+  }
+  if (a === "make") { await doMake(act); return; }
+  await say(s || "...");
+}
+
+async function processText(text) {
+  if (busy) return;
+  busy = true;
+  try {
+    $("you").textContent = "You: " + text; $("cards").innerHTML = "";
+    if (pending) {
+      const p = pending; pending = null;
+      const ans = yesNo(text);
+      if (ans === "yes") { await runAction(p, true); return; }
+      if (ans === "no") { await say(tr("cancelled"), { noFollow: true }); return; }
+    }
+    const m = modeCommand(text);
+    if (m) {
+      S.set("lang", m); $("setLang").value = m; fillVoices();
+      try { if (rec) rec.abort(); } catch (e) {}
+      await say(tr("mode"), { noFollow: true }); return;
+    }
+    if (!S.get("key", "")) { await say(tr("noKey"), { noFollow: true }); return; }
+    setStatus("...");
+    let reply;
+    try { reply = await gemini(makeContents(text), systemPrompt(), true, 1024, 0.3); }
+    catch (e) { await say(errText(e), { noFollow: true }); return; }
+    history.push({ role: "user", parts: [{ text: text }] });
+    history.push({ role: "model", parts: [{ text: reply }] });
+    while (history.length > 8) history.shift();
+    await runAction(parseAction(reply), false);
+  } finally { busy = false; setStatus(listening ? "Listening ..." : ""); }
+}
+function makeContents(text) {
+  return history.slice(-6).concat([{ role: "user", parts: [{ text: text }] }]);
+}
+
+// ---------------------------------------------------------------- settings
+function fillVoices() {
+  const sel = $("setVoice"); sel.innerHTML = "";
+  const list = voicesFor(LANGS[lang()].tag);
+  if (!list.length) {
+    const o = document.createElement("option"); o.value = ""; o.textContent = "(no voice on this phone - online voice will be used)"; sel.appendChild(o);
+    return;
+  }
+  const saved = S.get("voiceName", "");
+  list.forEach((v) => {
+    const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")";
+    if (v.name === saved) o.selected = true; sel.appendChild(o);
+  });
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+function openSettings() {
+  $("setKey").value = S.get("key", ""); $("setLang").value = lang();
+  $("setRate").value = S.get("rate", 0.95); $("setPitch").value = S.get("pitch", 1);
+  $("rateVal").textContent = $("setRate").value; $("pitchVal").textContent = $("setPitch").value;
+  $("setWake").checked = S.get("wake", true); $("setAskAll").checked = S.get("askAll", false);
+  $("setProfile").value = S.get("profile", "Name: Ali Usman King. Call him Ali Usman King sir.");
+  $("setContacts").value = S.get("contacts", "");
+  fillVoices(); $("settings").hidden = false;
+}
+function saveSettings() {
+  S.set("key", $("setKey").value.trim()); S.set("lang", $("setLang").value);
+  S.set("voiceName", $("setVoice").value); S.set("rate", parseFloat($("setRate").value)); S.set("pitch", parseFloat($("setPitch").value));
+  S.set("wake", $("setWake").checked); S.set("askAll", $("setAskAll").checked);
+  S.set("profile", $("setProfile").value); S.set("contacts", $("setContacts").value);
+  wakeChipText(); $("settings").hidden = true;
+  try { if (rec) rec.abort(); } catch (e) {}
+}
+$("gear").onclick = openSettings;
+$("saveSet").onclick = saveSettings;
+$("closeSet").onclick = () => { $("settings").hidden = true; };
+$("setRate").oninput = () => { $("rateVal").textContent = $("setRate").value; };
+$("setPitch").oninput = () => { $("pitchVal").textContent = $("setPitch").value; };
+$("setLang").onchange = () => { S.set("lang", $("setLang").value); fillVoices(); };
+$("setVoice").onchange = () => { S.set("voiceName", $("setVoice").value); };
+$("testVoice").onclick = () => {
+  S.set("rate", parseFloat($("setRate").value)); S.set("pitch", parseFloat($("setPitch").value)); S.set("voiceName", $("setVoice").value);
+  speak(tr("greet"));
+};
+$("closeBuild").onclick = () => { $("build").hidden = true; };
+
+// ---------------------------------------------------------------- wiring
+$("core").onclick = toggleJarvis;
+$("send").onclick = () => { const v = $("txt").value.trim(); if (v) { $("txt").value = ""; awakeUntil = Date.now() + AWAKE_MS; processText(v); } };
+$("txt").addEventListener("keydown", (e) => { if (e.key === "Enter") $("send").click(); });
+document.querySelectorAll(".chips button[data-q]").forEach((b) => { b.onclick = () => processText(b.getAttribute("data-q")); });
+$("wakeChip").onclick = () => { S.set("wake", !S.get("wake", true)); wakeChipText(); };
+
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; $("installBtn").style.display = "inline-block"; });
+$("installBtn").onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {}
+  deferredPrompt = null; $("installBtn").style.display = "none";
+};
+window.addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; });
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+$("resp").textContent = "Tap the JARVIS circle to start.";
+if (!S.get("key", "")) setStatus("First open Settings (gear) and put your Gemini key");
+</script>
+</body>
+</html>
